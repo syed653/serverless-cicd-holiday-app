@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My trips — roam.</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    {% include "_nav.html" %}
+
+    <main class="wrap page-main">
+        <p class="eyebrow">Your little escapes</p>
+        <h1 class="page-title">My <em>trips.</em></h1>
+
+        <!-- Flights -->
+        <h2 class="subheading">Your flights</h2>
+
+        {% if flight_requests %}
+            <div class="flight-list">
+                {% for flight in flight_requests %}
+                    <article class="flight-result">
+                        <div class="flight-airline">
+                            <span class="flight-mark">r.</span>
+                            <div>
+                                <strong>{{ flight.flight_number }}</strong>
+                                <small>roam air</small>
+                            </div>
+                        </div>
+
+                        <div class="flight-route">
+                            <div>
+                                <strong>{{ flight.departure_at.strftime('%H:%M') }}</strong>
+                                <small>{{ flight.origin_code }} · {{ flight.origin }}</small>
+                            </div>
+
+                            <div class="route-line"><span>✈</span></div>
+
+                            <div>
+                                <strong>{{ flight.arrival_at.strftime('%H:%M') }}</strong>
+                                <small>{{ flight.destination_code }} · {{ flight.destination }}</small>
+                            </div>
+                        </div>
+
+                        <div class="flight-date">
+                            <strong>{{ flight.departure_at.strftime('%d %b %Y') }}</strong>
+                            <small>{{ flight.passengers }} passenger{% if flight.passengers != 1 %}s{% endif %}</small>
+                        </div>
+
+                        <div class="flight-fare">
+                            <strong>£{{ '%.2f'|format(flight.total_price) }}</strong>
+                            <small>{{ flight.status }}</small>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">No flights booked yet. <a href="/flights">Find a flight ↗</a></p>
+        {% endif %}
+
+        <!-- Your booking requests -->
+        <h2 class="subheading">Your booking requests</h2>
+
+        {% if my_requests %}
+            <div class="booking-list">
+                {% for item in my_requests %}
+                    <article class="booking-row">
+                        <div>
+                            <h3>{{ item.space.name }}</h3>
+                            <p>
+                                {{ item.space.location }} ·
+                                {{ item.booking.check_in.strftime('%d %b %Y') }} –
+                                {{ item.booking.check_out.strftime('%d %b %Y') }} ·
+                                {{ item.booking.guests }} guests
+                            </p>
+                        </div>
+
+                        <span class="status {{ item.booking.status }}">{{ item.booking.status }}</span>
+
+                        <form method="POST" action="/bookings/{{ item.booking.id }}/cancel">
+                            <button class="small-button" type="submit">Cancel</button>
+                        </form>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">You haven't requested a stay yet. <a href="/spaces">Find somewhere to go ↗</a></p>
+        {% endif %}
+
+        <!-- Requests for your places -->
+        <h2 class="subheading owner-heading">Requests for your places</h2>
+
+        {% if owner_requests %}
+            <div class="booking-list">
+                {% for item in owner_requests %}
+                    <article class="booking-row">
+                        <div>
+                            <h3>{{ item.space.name }}</h3>
+                            <p>
+                                {{ item.booking.check_in.strftime('%d %b %Y') }} –
+                                {{ item.booking.check_out.strftime('%d %b %Y') }} ·
+                                {{ item.booking.guests }} guests ·
+                                requested by {{ item.requester.username }}
+                            </p>
+                        </div>
+
+                        <div class="actions">
+                            <form method="POST" action="/bookings/{{ item.booking.id }}/approve">
+                                <button class="small-button approve" type="submit">Approve</button>
+                            </form>
+
+                            <form method="POST" action="/bookings/{{ item.booking.id }}/reject">
+                                <button class="small-button" type="submit">Decline</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">No pending requests for your places.</p>
+        {% endif %}
+    </main>
+</body>
+</html>

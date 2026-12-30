@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Find flights — roam.</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    {% include "_nav.html" %}
+
+    <main class="wrap page-main">
+        <p class="eyebrow">A better way to get there</p>
+        <h1 class="page-title">Find your <em>flight.</em></h1>
+
+        <!-- Flight search form -->
+        <form class="flight-search" action="/flights" method="GET">
+            <label>
+                From
+                <input name="from" value="{{ origin }}" placeholder="e.g. London Gatwick or LGW">
+            </label>
+
+            <label>
+                To
+                <input name="to" value="{{ destination }}" placeholder="e.g. Edinburgh or EDI">
+            </label>
+
+            <label>
+                Departure
+                <input type="date" name="date" value="{{ departure_date or '' }}">
+            </label>
+
+            <label>
+                Passengers
+                <select name="passengers">
+                    {% for count in range(1, 10) %}
+                        <option value="{{ count }}" {% if passengers == count %}selected{% endif %}>
+                            {{ count }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <button class="primary" type="submit">Search flights ↗</button>
+        </form>
+
+        <!-- Search results heading -->
+        <div class="flight-results-head">
+            <div>
+                <p class="eyebrow">Available journeys</p>
+                <h2>{{ flights|length }} flight{% if flights|length != 1 %}s{% endif %} found</h2>
+            </div>
+
+            <p class="flight-note">Demo fares shown in GBP. Prices are per passenger.</p>
+        </div>
+
+        <!-- Available flights -->
+        {% if flights %}
+            <div class="flight-list">
+                {% for flight in flights %}
+                    <article class="flight-result">
+                        <div class="flight-airline">
+                            <span class="flight-mark">r.</span>
+                            <div>
+                                <strong>roam air</strong>
+                                <small>{{ flight.flight_number }}</small>
+                            </div>
+                        </div>
+
+                        <div class="flight-route">
+                            <div>
+                                <strong>{{ flight.departure_at.strftime('%H:%M') }}</strong>
+                                <small>{{ flight.origin_code }} · {{ flight.origin }}</small>
+                            </div>
+
+                            <div class="route-line">
+                                <span>✈</span>
+                            </div>
+
+                            <div>
+                                <strong>{{ flight.arrival_at.strftime('%H:%M') }}</strong>
+                                <small>{{ flight.destination_code }} · {{ flight.destination }}</small>
+                            </div>
+                        </div>
+
+                        <div class="flight-date">
+                            <strong>{{ flight.departure_at.strftime('%a, %d %b') }}</strong>
+                            <small>{{ flight.seats_available }} seats left</small>
+                        </div>
+
+                        <div class="flight-fare">
+                            <strong>£{{ '%.2f'|format(flight.price) }}</strong>
+                            <small>per passenger</small>
+                            <a class="primary" href="/flights/{{ flight.id }}">Choose flight</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty">No demo flights match those details. Try another route or date.</p>
+        {% endif %}
+
+        <!-- Flight booking disclaimer -->
+        <p class="flight-disclaimer">
+            roam air is a demonstration booking feature. Flight times, routes and fares
+            are sample data, not live airline offers.
+        </p>
+    </main>
+</body>
+</html>

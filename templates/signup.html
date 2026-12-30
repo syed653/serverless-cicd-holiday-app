@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign up — roam.</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    {% include "_nav.html" %}
+
+    <!-- Signup section -->
+    <main class="auth-wrap">
+        <p class="eyebrow">Your next chapter starts here</p>
+        <h1>Let's get<br><em>you away.</em></h1>
+
+        <!-- Signup form -->
+        <form class="form-card" action="/users" method="POST">
+            <label>
+                Username
+                <input name="username" autocomplete="username" required>
+            </label>
+
+            <label>
+                Password
+                <input
+                    type="password"
+                    name="password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </label>
+
+            <!-- Display signup errors -->
+            {% if error %}
+                <p class="form-error">{{ error }}</p>
+            {% endif %}
+
+            <button class="primary full" type="submit">Create account</button>
+
+            <p class="form-foot">
+                Already a member? <a href="/login">Log in</a>
+            </p>
+        </form>
+    </main>
+</body>
+</html>

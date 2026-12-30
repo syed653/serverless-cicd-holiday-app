@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Choose flight — roam.</title><link rel="stylesheet" href="/static/style.css">
+  </head><body>{% include "_nav.html" %}
+<main class="wrap page-main">
+  <a class="text-link" href="/flights">← Back to flights</a>
+  <p class="eyebrow" style="margin-top:35px">Your journey</p>
+  <h1 class="page-title">Almost <em>there.</em></h1>
+  <section class="flight-detail-card">
+    <div class="flight-airline">
+      <span class="flight-mark">r.</span>
+      <div><strong>roam air</strong>
+        <small>{{ flight.flight_number }}</small>
+      </div></div><div class="flight-route large"><div>
+        <strong>{{ flight.departure_at.strftime('%H:%M') }}</strong>
+        <small>{{ flight.origin_code }} · {{ flight.origin }}</small>
+        <small>{{ flight.departure_at.strftime('%A, %d %B %Y') }}</small>
+      </div><div class="route-line"><span>✈</span></div>
+      <div><strong>{{ flight.arrival_at.strftime('%H:%M') }}</strong>
+        <small>{{ flight.destination_code }} · {{ flight.destination }}</small>
+        <small>{{ flight.arrival_at.strftime('%A, %d %B %Y') }}</small></div></div>
+        {% if flight.seats_available > 0 %}
+        <form class="flight-book-form" method="POST" action="/flights/{{ flight.id }}/bookings">
+          <label>Passengers<select name="passengers">{% for count in range(1, (flight.seats_available + 1 if flight.seats_available < 9 else 10)) %}
+            <option value="{{ count }}">{{ count }} passenger{% if count != 1 %}s{% endif %}</option>{% endfor %}</select>
+          </label><div class="fare-summary"><span>From</span><strong>£{{ '%.2f'|format(flight.price) }} <small>/ person</small>
+          </strong></div><button class="primary" type="submit">Book this flight ↗</button>
+        </form>{% else %}<p class="empty">This flight is sold out.</p>{% endif %}
+  </section><p class="flight-disclaimer">Demo booking only. No payment is collected and no real airline ticket is issued.</p>
+</main></body></html>

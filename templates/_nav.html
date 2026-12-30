@@ -1,0 +1,18 @@
+<nav class="site-nav wrap">
+  <a class="brand" href="/">roam<span>.</span></a>
+  <div class="nav-links">
+    <a href="/spaces">Explore stays</a>
+    <a href="/flights">Flights</a>
+    {% if session.get('username') %}
+      <a href="/spaces/new">List your place</a>
+      <a href="/bookings">My trips</a>
+      <span class="nav-user">Hi, {{ session['username'] }}</span>
+      <form method="POST" action="/logout"><button class="nav-logout" type="submit">Log out</button></form>
+    {% else %}
+      <a href="/login">Log in</a><a class="nav-cta" href="/signup">Sign up</a>
+    {% endif %}
+  </div>
+</nav>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% for category, message in messages %}<div class="flash {{ category }} wrap">{{ message }}</div>{% endfor %}
+{% endwith %}
